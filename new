@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monroe Statement - William Colgan</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* --- 1. RESET & PRINT SAFETY --- */
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; }
+
+        /* --- 2. THE A4 CONTAINER (SURGICAL FIX) --- */
+        .a4-page {
+            width: 210mm;
+            /* 296mm prevents the "Ghost Pixel" blank page issue */
+            height: 296mm; 
+            padding: 15mm;
+            background: white;
+            position: relative;
+            margin: 0 auto;
+            color: #1a1a1a; /* Realistic Toner Black */
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            line-height: 1.3;
+            overflow: hidden; /* Strict containment */
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        /* --- 3. TYPOGRAPHY --- */
+        .inst-header {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #000;
+            letter-spacing: 0.5px;
+        }
+
+        .header-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr 130px;
+            gap: 15px;
+            border-bottom: 2px solid #1a1a1a;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            align-items: end;
+        }
+
+        .section-header {
+            font-weight: bold;
+            border-bottom: 1px solid #000;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            padding-bottom: 3px;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 20px;
+        }
+
+        /* --- TABLES --- */
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th { 
+            text-align: left; 
+            border-bottom: 1px solid #000; 
+            padding: 6px 0; 
+            font-size: 10px; 
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        td { padding: 6px 0; vertical-align: top; }
+        
+        /* --- UTILS --- */
+        .text-right { text-align: right; }
+        .label { font-weight: bold; display: inline-block; width: 80px; color: #333; }
+        .uppercase { text-transform: uppercase; }
+        .mono { font-family: 'Courier New', Courier, monospace; }
+
+        /* --- PAYMENT SLIP STYLING --- */
+        .payment-slip {
+            border: 2px dashed #ccc;
+            background-color: #fafafa;
+            padding: 15px;
+            margin-top: 20px;
+            position: relative;
+        }
+        .payment-slip::before {
+            content: "PAYMENT RECEIPT";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: white;
+            padding: 0 10px;
+            font-weight: bold;
+            color: #555;
+            font-size: 10px;
+        }
+
+        /* Logo Layer */
+        #logo-layer {
+            position: absolute;
+            z-index: 50;
+            top: 30px;
+            left: 30px;
+        }
+
+        /* Editor Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-gray-800 h-screen flex overflow-hidden font-sans">
+
+    <div class="w-[380px] bg-white h-full overflow-y-auto custom-scroll border-r shadow-2xl z-20 flex-shrink-0">
+        <div class="p-5">
+            <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+                <span>🎛️</span> CONTROLS
+            </h2>
+            
+            <div class="bg-slate-50 p-3 rounded border border-slate-200 mb-4">
+                <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 block">1. Branding Image</label>
+                <input type="file" id="upl_logo" accept="image/*" class="w-full text-xs mb-3 text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-slate-200 file:text-slate-700 cursor-pointer">
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[9px] font-bold text-gray-400 uppercase">Pos X</label>
+                        <input type="range" id="rng_x" min="0" max="600" value="45" class="w-full h-1 bg-gray-300 rounded appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-bold text-gray-400 uppercase">Pos Y</label>
+                        <input type="range" id="rng_y" min="0" max="200" value="35" class="w-full h-1 bg-gray-300 rounded appearance-none cursor-pointer">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-[9px] font-bold text-gray-400 uppercase">Size</label>
+                        <input type="range" id="rng_size" min="20" max="200" value="90" class="w-full h-1 bg-gray-300 rounded appearance-none cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3 mb-6">
+                <div class="bg-blue-50 p-2 rounded border border-blue-200">
+                    <label class="text-[10px] font-bold text-blue-800 uppercase">Student Profile (Updated)</label>
+                    <input id="in_name" value="WILLIAM COLGAN" class="w-full border p-1.5 text-sm rounded bg-white font-bold mb-2">
+                    <textarea id="in_addr" rows="2" class="w-full border p-1.5 text-sm rounded bg-white">245 W 135th St, Apt 4B&#10;New York, NY 10030</textarea>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Institution Name</label>
+                    <input id="in_inst" value="MONROE UNIVERSITY" class="w-full border p-1.5 text-sm rounded bg-gray-50">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase">ID</label>
+                        <input id="in_id" value="0829574" class="w-full border p-1.5 text-sm rounded bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase">Statement Date</label>
+                        <input type="date" id="in_date" class="w-full border p-1.5 text-sm rounded bg-gray-50">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Financials ($)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="in_tuition" type="number" value="8412.00" class="w-full border p-1.5 text-sm rounded bg-gray-50" placeholder="Tuition">
+                        <input id="in_fees" type="number" value="1350.00" class="w-full border p-1.5 text-sm rounded bg-gray-50" placeholder="Fees">
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="downloadPDF()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded shadow-lg transition transform active:scale-95 flex justify-center items-center gap-2">
+                <span>⬇️</span> DOWNLOAD PDF
+            </button>
+            <p class="text-[10px] text-gray-400 text-center mt-2">v4.0 William Colgan Edition</p>
+        </div>
+    </div>
+
+    <div class="flex-1 bg-gray-200 p-8 flex justify-center overflow-auto custom-scroll relative">
+        
+        <div id="pdf-content" class="a4-page shadow-xl">
+            
+            <div id="logo-layer">
+                <img id="logo-img" src="" style="width: 90px; display: none;">
+            </div>
+
+            <div class="header-grid">
+                <div></div>
+                <div class="text-center">
+                    <div id="out_inst" class="inst-header">MONROE UNIVERSITY</div>
+                    <div id="out_dept" class="font-bold text-sm mb-1">Bursar's Office</div>
+                    <div class="text-gray-600 whitespace-pre-line text-[11px]">2501 Jerome Avenue&#10;Bronx, NY 10468&#10;Phone: (718) 933-6700 | Web: monroecollege.edu</div>
+                </div>
+                <div class="text-right">
+                    <div class="font-bold text-[10px] text-gray-500 uppercase">Statement Date</div>
+                    <div id="out_date" class="text-sm font-bold">01/15/2026</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <span>Student Information</span>
+                <span class="text-[10px] font-normal normal-case text-gray-500">Academic Year 2025-2026</span>
+            </div>
+            <div class="info-grid mb-6">
+                <div>
+                    <div class="mb-1"><span class="label">Name:</span> <span id="out_name" class="font-bold uppercase">WILLIAM COLGAN</span></div>
+                    <div class="mb-1 flex"><span class="label">Address:</span> <span id="out_addr" class="uppercase whitespace-pre-line">245 W 135th St, Apt 4B&#10;New York, NY 10030</span></div>
+                    <div class="mb-1"><span class="label">Email:</span> <span>williamcolgan@monroecollege.edu</span></div>
+                </div>
+                <div>
+                    <div class="mb-1"><span class="label">Student ID:</span> <span id="out_id">0829574</span></div>
+                    <div class="mb-1"><span class="label">Term:</span> <span>Spring 2026</span></div>
+                    <div class="mb-1"><span class="label">DOB:</span> <span>04/16/2001</span></div>
+                    <div class="mb-1"><span class="label">Status:</span> <span>Undergraduate (Commuter)</span></div>
+                </div>
+            </div>
+
+            <div class="section-header">Account Activity</div>
+            <table class="mb-2">
+                <thead>
+                    <tr>
+                        <th width="15%">Date</th>
+                        <th width="45%">Description</th>
+                        <th width="15%" class="text-right">Charge</th>
+                        <th width="15%" class="text-right">Payment</th>
+                        <th width="10%" class="text-right">Balance</th>
+                    </tr>
+                </thead>
+                <tbody id="ledger_body">
+                    </tbody>
+            </table>
+
+            <div class="flex justify-end mt-2 pt-2 border-t-2 border-black mb-6">
+                <div class="text-right">
+                    <span class="font-bold text-sm mr-6">NET BALANCE DUE:</span>
+                    <span class="font-bold text-sm">$0.00</span>
+                </div>
+            </div>
+
+            <div class="payment-slip">
+                <div class="grid grid-cols-2 gap-y-3 gap-x-8">
+                    <div class="flex justify-between border-b border-gray-300 pb-1">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Payment Method</span>
+                        <span class="font-bold text-xs">Flywire / International Wire</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-300 pb-1">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Transaction ID</span>
+                        <span class="font-mono text-xs">FW-998273645</span>
+                    </div>
+
+                    <div class="flex justify-between border-b border-gray-300 pb-1">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Gateway Ref</span>
+                        <span class="font-mono text-xs">GW-US-NY-0921</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-300 pb-1">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Authorization</span>
+                        <span class="font-mono text-xs">AUTH-882910</span>
+                    </div>
+
+                    <div class="flex justify-between border-b border-gray-300 pb-1">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Payer Name</span>
+                        <span id="slip_payer" class="font-bold text-xs uppercase">WILLIAM COLGAN</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-300 pb-1">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Date/Time</span>
+                        <span id="slip_date" class="font-mono text-xs">01/21/2026 14:30:22 EST</span>
+                    </div>
+
+                    <div class="col-span-2 flex justify-between items-center bg-gray-200 p-2 mt-2 rounded">
+                        <span class="font-bold text-xs uppercase">Total Amount Paid</span>
+                        <span id="slip_amount" class="font-bold text-sm text-black">$0.00</span>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <span class="border border-green-600 text-green-700 text-[10px] font-bold px-2 py-1 rounded">STATUS: CLEARED</span>
+                </div>
+            </div>
+
+            <div class="absolute bottom-8 left-0 w-full text-center">
+                <div class="text-[9px] text-gray-400 italic">
+                    This document is electronically generated by the Bursar's Office.<br>
+                    Monroe University | 2501 Jerome Avenue, Bronx, NY 10468
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- HELPERS ---
+        const fmtMoney = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+        const fmtDate = (d) => {
+            if(!d) return "";
+            const [y, m, day] = d.split('-');
+            return `${m}/${day}/${y}`;
+        };
+
+        // --- BINDING SYSTEM ---
+        const bind = (src, dest, fmt) => {
+            const s = document.getElementById(src);
+            const d = document.getElementById(dest);
+            const update = () => { 
+                d.innerText = fmt ? fmt(s.value) : s.value; 
+                if(src === 'in_date' || src === 'in_tuition' || src === 'in_fees') runLedger();
+                if(src === 'in_name') document.getElementById('slip_payer').innerText = s.value;
+            };
+            s.addEventListener('input', update);
+            update(); // init
+        };
+
+        // --- SETUP ---
+        document.getElementById('in_date').value = "2026-01-15";
+        
+        bind('in_inst', 'out_inst');
+        bind('in_name', 'out_name');
+        bind('in_addr', 'out_addr');
+        bind('in_id', 'out_id');
+        bind('in_date', 'out_date', fmtDate);
+
+        // --- LOGO ENGINE ---
+        const logoIn = document.getElementById('upl_logo');
+        const logoImg = document.getElementById('logo-img');
+        const layer = document.getElementById('logo-layer');
+
+        logoIn.addEventListener('change', (e) => {
+            if(e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (ev) => { logoImg.src = ev.target.result; logoImg.style.display = 'block'; };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        document.getElementById('rng_x').addEventListener('input', (e) => layer.style.left = e.target.value + 'px');
+        document.getElementById('rng_y').addEventListener('input', (e) => layer.style.top = e.target.value + 'px');
+        document.getElementById('rng_size').addEventListener('input', (e) => logoImg.style.width = e.target.value + 'px');
+
+        // --- LEDGER ENGINE (ROBUST) ---
+        function runLedger() {
+            const dateVal = document.getElementById('in_date').value;
+            const tuition = parseFloat(document.getElementById('in_tuition').value) || 0;
+            const fees = parseFloat(document.getElementById('in_fees').value) || 0;
+            const total = tuition + fees;
+
+            const d = new Date(dateVal);
+            
+            // 1. Charge Date (14 days before statement)
+            const dCharge = new Date(d);
+            dCharge.setDate(d.getDate() - 14);
+            const dateChargeStr = `${String(dCharge.getMonth()+1).padStart(2,'0')}/${String(dCharge.getDate()).padStart(2,'0')}/${dCharge.getFullYear()}`;
+            
+            // 2. Payment Date (10 days after charge)
+            const dPay = new Date(dCharge);
+            dPay.setDate(dPay.getDate() + 10);
+            const datePayStr = `${String(dPay.getMonth()+1).padStart(2,'0')}/${String(dPay.getDate()).padStart(2,'0')}/${dPay.getFullYear()}`;
+
+            let bal = 0;
+            let h = '';
+
+            const row = (dt, desc, chg, pay) => {
+                if(chg) bal += chg;
+                if(pay) bal -= pay;
+                h += `<tr>
+                    <td>${dt}</td>
+                    <td>${desc}</td>
+                    <td class="text-right">${chg ? fmtMoney(chg) : ''}</td>
+                    <td class="text-right">${pay ? fmtMoney(pay) : ''}</td>
+                    <td class="text-right">${fmtMoney(bal)}</td>
+                </tr>`;
+            };
+
+            row(dateChargeStr, `Tuition - Spring 2026`, tuition, null);
+            row(dateChargeStr, `General / Activity / Tech Fees`, fees, null);
+            
+            // Payment row
+            h += `<tr class="font-bold">
+                    <td>${datePayStr}</td>
+                    <td>Payment Received - Thank You</td>
+                    <td class="text-right"></td>
+                    <td class="text-right">(${fmtMoney(total)})</td>
+                    <td class="text-right">$0.00</td>
+                  </tr>`;
+
+            document.getElementById('ledger_body').innerHTML = h;
+
+            // UPDATE PAYMENT SLIP
+            document.getElementById('slip_amount').innerText = fmtMoney(total);
+            document.getElementById('slip_date').innerText = `${datePayStr} 14:30:22 EST`;
+        }
+        
+        // Add listeners for money
+        document.getElementById('in_tuition').addEventListener('input', runLedger);
+        document.getElementById('in_fees').addEventListener('input', runLedger);
+        
+        // Run init
+        runLedger();
+
+        // --- PDF ENGINE (FINAL FIX) ---
+        function downloadPDF() {
+            const el = document.getElementById('pdf-content');
+            const name = document.getElementById('in_name').value.replace(/\s+/g, '_');
+            const btn = document.querySelector('button');
+            
+            const opt = {
+                margin: 0, 
+                filename: `Statement_${name}.pdf`,
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            btn.innerText = "⏳ GENERATING...";
+            
+            html2pdf().set(opt).from(el).save().then(() => {
+                btn.innerHTML = "<span>⬇️</span> DOWNLOAD PDF";
+            });
+        }
+    </script>
+</body>
+</html>
